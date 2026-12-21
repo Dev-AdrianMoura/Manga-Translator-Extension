@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Manga Translator — Painel de Controle</title>
+  <style>
+    /* Reset global e configuração de box-model */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: transparent;
+    }
+
+    /* Estrutura principal do container do popup (Dark Mode) */
+    body {
+      width: 240px;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(145deg, #111214, #17191C);
+      color: #F5F5F5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #303238;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Cabeçalho e identidade visual */
+    .header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .logo-container {
+      width: 38px;
+      height: 38px;
+      background: rgba(0, 184, 122, 0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+      border: 1px solid rgba(0, 184, 122, 0.2);
+    }
+
+    .logo-icon {
+      font-size: 18px;
+      filter: drop-shadow(0 2px 4px rgba(0, 184, 122, 0.4));
+    }
+
+    .logo-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #F5F5F5;
+    }
+
+    .logo-subtitle {
+      font-size: 10px;
+      color: #8B93A1;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    /* Indicador de estado operacional (Status Badge) */
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid #303238;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      color: #8B93A1;
+      margin-bottom: 14px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background-color: #00B87A;
+      border-radius: 50%;
+      box-shadow: 0 0 6px #00B87A;
+      transition: background-color 0.3s;
+    }
+
+    /* Barra de progresso para feedback de processamento assíncrono */
+    .progress-container {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 4px;
+      height: 4px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background-color: #00B87A;
+      border-radius: 4px;
+      transition: width 0.4s ease;
+      box-shadow: 0 0 8px rgba(0, 184, 122, 0.6);
+    }
+
+    /* Seção de preferências persistentes (chrome.storage.sync) */
+    .settings-section {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid #303238;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .setting-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #D1D5DB;
+    }
+
+    .setting-item input[type="checkbox"] {
+      accent-color: #00B87A;
+      cursor: pointer;
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Grupo de botões de comando */
+    .actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+
+    .btn-content {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .shortcut {
+      font-size: 9px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.3);
+      color: #D1D5DB;
+      font-family: monospace;
+      letter-spacing: 0.3px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    #btn-traduzir {
+      background-color: #00B87A;
+      color: #FFFFFF;
+    }
+
+    #btn-traduzir:hover:not(:disabled) {
+      background-color: #009E68;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 184, 122, 0.25);
+    }
+
+    #btn-traduzir:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #btn-limpar {
+      background-color: #261D22;
+      color: #EF4444;
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    #btn-limpar:hover {
+      background-color: #EF4444;
+      color: #FFFFFF;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+    }
+
+    .footer {
+      margin-top: 12px;
+      font-size: 9px;
+      color: #52525b;
+      letter-spacing: 0.3px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cabeçalho da Interface -->
+  <div class="header">
+    <div class="logo-container">
+      <div class="logo-icon">⚡</div>
+    </div>
+    <div class="logo-title">MANGA TRANSLATOR</div>
+    <div class="logo-subtitle">Motor Chrome v3.1</div>
+  </div>
+
+  <!-- Indicador de Status em Tempo Real -->
+  <div class="status-badge">
+    <div class="status-dot" id="status-dot"></div>
+    <span id="status-text">Pronto para traduzir</span>
+  </div>
+
+  <!-- Barra de Progresso Dinâmica -->
+  <div class="progress-container" id="progress-container">
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+
+  <!-- Controles de Configuração do Usuário -->
+  <div class="settings-section">
+    <div class="setting-item">
+      <label for="chk-floating">Botão Flutuante (Nas Paginas)</label>
+      <input type="checkbox" id="chk-floating">
+    </div>
+    <div class="setting-item">
+      <label for="chk-auto">Tradução Automática (Webtoon)</label>
+      <input type="checkbox" id="chk-auto">
+    </div>
+    <div class="setting-item">
+      <label for="chk-mobile">Menu Mobile (Canto da Tela)</label>
+      <input type="checkbox" id="chk-mobile">
+    </div>
+  </div>
+
+  <!-- Botões de Execução Direta -->
+  <div class="actions">
+    <button id="btn-traduzir" class="btn">
+      <div class="btn-content">
+        <span>📝</span>
+        <span id="btn-traduzir-text">Traduzir Página</span>
+      </div>
+      <span class="shortcut">Alt+Q</span>
+    </button>
+    
+    <button id="btn-limpar" class="btn">
+      <div class="btn-content">
+        <span>🧹</span>
+        <span>Limpar Balões</span>
+      </div>
+      <span class="shortcut">Alt+W</span>
+    </button>
+  </div>
+
+  <div class="footer">Manga Translator &bull; v3.1</div>
+
+  <!-- Script de controle da interface -->
+  <script src="popup.js"></script>
+</body>
+</html>
